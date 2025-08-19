@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Calculadora: Spot vs Plano de Manutenção</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --vermelho-panetone: #ED1B2F;
+    }
+    body { background: #fff; font-family: 'Segoe UI', Arial, sans-serif; color: #222; margin: 0; }
+    .container {
+      max-width: 520px;
+      margin: 38px auto;
+      background: #222;
+      border-radius: 22px;
+      box-shadow: 0 4px 32px rgba(237,27,47,0.14);
+      padding: 32px 22px 32px 22px;
+      color: #fff;
+    }
+    header { text-align: center; margin-bottom: 18px; }
+    h1 {
+      color: var(--vermelho-panetone);
+      font-size: 2.1em;
+      margin: 2px 0 0 0;
+      font-weight: 800;
+      letter-spacing: -1px;
+      text-align: center;
+    }
+    .subtitle {
+      color: #fff;
+      font-size: 1.09em;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    .intro {
+      color: #fff;
+      font-size: 1.07em;
+      margin-bottom: 17px;
+      margin-top: 3px;
+      text-align: left;
+      background: rgba(237,27,47,0.10);
+      border-radius: 11px;
+      padding: 13px 18px;
+      font-weight: 400;
+      line-height: 1.5em;
+    }
+    form {
+      margin-bottom: 16px;
+      display: grid;
+      gap: 14px;
+      width: 100%;
+    }
+    .form-row {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 0;
+      width: 100%;
+      min-height: 53px;
+      margin-bottom: 0;
+    }
+    .campo-texto {
+      color: var(--vermelho-panetone);
+      font-size: 1.08em;
+      font-weight: 700;
+      min-width: 210px;
+      text-align: left;
+      margin-right: 10px;
+      margin-top: 2px;
+      margin-bottom: 2px;
+      letter-spacing: -0.5px;
+      display: inline-block;
+    }
+    .input-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+    .unit-symbol, .perc-symbol {
+      position: absolute;
+      left: 0;
+      color: #222;
+      font-weight: 800;
+      font-size: 1.13em;
+      pointer-events: none;
+      z-index: 2;
+      top: 50%;
+      transform: translateY(-50%);
+      padding-left: 8px;
+      background: transparent;
+    }
+    .perc-symbol {
+      left: 0;
+      color: #222;
+      font-size: 1.09em;
+      padding-left: 8px;
+      font-weight: 800;
+    }
+    input[type="tel"], input[type="number"] {
+      border: 1.5px solid #222;
+      border-radius: 7px;
+      padding: 10px 16px 10px 42px;
+      font-size: 1.09em;
+      background: #fff;
+      color: #222;
+      width: 100%;
+      box-sizing: border-box;
+      transition: border .15s;
+      height: 42px;
+      outline: none;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      text-align: left;
+    }
+    input[type="number"].perc-input {
+      padding-left: 42px;
+    }
+    input:focus { border-color: #ED1B2F; outline: none;}
+    .btn {
+      background: linear-gradient(90deg, #ED1B2F 20%, #222 100%);
+      color: #fff;
+      padding: 13px 0;
+      border: none;
+      border-radius: 7px;
+      font-size: 1.13em;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: filter 0.15s;
+      display:block;
+      width:100%;
+      box-shadow: 0 2px 8px rgba(237,27,47,0.09);
+      letter-spacing: -0.5px;
+    }
+    .btn:active { filter: brightness(0.93);}
+    .btn-group {
+      display: flex;
+      gap: 11px;
+      margin-top:17px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn-refresh {
+      background: linear-gradient(90deg,#222 60%, #ED1B2F 100%);
+      color: #fff;
+      padding: 9px 0;
+      border-radius: 50%;
+      width: 44px; height: 44px;
+      font-size: 1.3em;
+      display:flex; align-items:center; justify-content:center;
+      margin: 0 auto;
+      box-shadow: 0 2px 8px rgba(237,27,47,0.09);
+      border:none;
+    }
+    .btn-email, .btn-whatsapp {
+      margin-top: 10px;
+      background: linear-gradient(90deg,#2962FF 40%, #ED1B2F 100%);
+      color: #fff;
+      font-size: 1.08em;
+      font-weight: 700;
+      border: none;
+      border-radius: 7px;
+      padding: 10px 0;
+      box-shadow: 0 2px 8px rgba(237,27,47,0.09);
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-whatsapp {
+      background: linear-gradient(90deg,#25D366 60%, #ED1B2F 100%);
+    }
+    .btn-pdf {
+      margin-top: 10px;
+      background: linear-gradient(90deg, #fff 20%, #ED1B2F 100%);
+      color: #ED1B2F;
+      font-weight: 800;
+      border: none;
+      border-radius: 7px;
+      font-size: 1.08em;
+      box-shadow: 0 2px 8px rgba(237,27,47,0.09);
+      padding: 11px 0;
+      cursor: pointer;
+      transition: filter 0.15s;
+      width: 100%;
+      opacity: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-pdf:disabled, .btn-whatsapp:disabled, .btn-email:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-pdf:active { filter: brightness(0.93);}
+    .results { margin-top: 22px; display:none; opacity:0; transition: opacity .5s;}
+    .results.active { display:block; opacity:1; animation: fadeIn .5s;}
+    @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+    .cards-summary {
+      display: flex;
+      gap: 13px;
+      margin-bottom: 18px;
+      margin-top: 6px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 11px;
+      padding: 15px 15px 13px 15px;
+      flex: 1;
+      box-shadow: 0 2px 9px rgba(237,27,47,0.07);
+      min-width: 0;
+      position:relative;
+      display: flex;
+      flex-direction: column;
+      color:#222;
+      border-top: 4px solid #ED1B2F;
+    }
+    .card h2 {
+      margin:0 0 7px 0;
+      font-size:1.1em;
+      font-weight: 800;
+      letter-spacing:-1px;
+    }
+    .card.spot h2 { color: #ED1B2F; }
+    .card.plan h2 { color: #222; }
+    .card.recommendation {
+      background: linear-gradient(90deg, #ED1B2F 70%, #D9A441 100%);
+      color: #fff;
+      text-align: center;
+      font-weight: bold;
+      font-size:1.06em;
+      box-shadow: 0 4px 18px rgba(237,27,47,0.10);
+      justify-content:center;
+      align-items:center;
+      border-top:none;
+    }
+    .card.recommendation h2 {
+      font-size:1.09em;
+      margin-bottom:2px;
+      font-weight:800;
+      color:#fff;
+    }
+    #chartWrapper {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(237,27,47,0.08);
+      padding: 18px 14px 6px 14px;
+      margin: 0 auto 10px auto;
+      width: 100%;
+      max-width: 420px;
+      display: none;
+    }
+    #evolChart {
+      width: 100% !important;
+      height: 230px !important;
+      background: #fff;
+      margin: 0 auto;
+      display: block;
+    }
+    .payback {
+      background: #fff;
+      color: #222;
+      border-radius: 11px;
+      font-weight: 700;
+      padding: 12px 15px 10px 15px;
+      margin: 0 0 18px 0;
+      font-size:1.07em;
+      box-shadow: 0 2px 8px rgba(44,44,44,0.09);
+      text-align:center;
+      border: 2px solid #ED1B2F;
+      display: none;
+    }
+    .payback.active { display: block; }
+    .reset-msg { background: #ED1B2F; color: #fff; border-radius: 8px; padding: 12px 8px; margin: 14px 0 0 0; text-align:center; font-size:1.07em; display:none; }
+    .pdf-share-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 700px) {
+      .container { max-width: 98vw; }
+      .cards-summary { flex-direction: column; gap: 10px;}
+      .btn-group { flex-direction:column; gap:11px;}
+      #chartWrapper { max-width: 98vw; }
+      .pdf-share-group { flex-direction: column; gap: 12px;}
+      .form-row { flex-direction: column; align-items: stretch;}
+      label, .input-box { width: 100%; }
+      .campo-texto { margin-left: 0; margin-top: 6px;}
+      .intro { margin-bottom: 11px; padding: 11px 10px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Spot vs Plano de Manutenção</h1>
+      <p class="subtitle">Compare custos em Real! Simples, visual e direto.</p>
+    </header>
+    <div class="intro">
+      Preencha os campos abaixo para comparar o custo total de manutenção Spot vs Plano de Manutenção em dinheiro e porcentagem. Assim, você terá uma visão clara e fácil de entender sobre qual opção é mais vantajosa ao longo do tempo.
+    </div>
+    <form id="calcForm" autocomplete="off">
+      <div class="form-row">
+        <span class="campo-texto">Valor de manutenção Spot</span>
+        <div class="input-box">
+          <span class="unit-symbol">R$</span>
+          <input type="tel" id="spotInitial" required placeholder="15.500,55" inputmode="decimal">
+        </div>
+      </div>
+      <div class="form-row">
+        <span class="campo-texto">Porcentagem de reajuste Spot</span>
+        <div class="input-box">
+          <span class="perc-symbol">%</span>
+          <input type="number" id="spotIncrease" class="perc-input" min="0" step="0.01" placeholder="5,00">
+        </div>
+      </div>
+      <div class="form-row">
+        <span class="campo-texto">Valor de quebra inesperada Spot</span>
+        <div class="input-box">
+          <span class="unit-symbol">R$</span>
+          <input type="tel" id="spotRiskCost" placeholder="2.500,00" inputmode="decimal">
+        </div>
+      </div>
+      <div class="form-row">
+        <span class="campo-texto">Valor do plano de manutenção</span>
+        <div class="input-box">
+          <span class="unit-symbol">R$</span>
+          <input type="tel" id="planInitial" required placeholder="8.000,00" inputmode="decimal">
+        </div>
+      </div>
+      <div class="form-row">
+        <span class="campo-texto">Porcentagem de reajuste do plano</span>
+        <div class="input-box">
+          <span class="perc-symbol">%</span>
+          <input type="number" id="planIncrease" class="perc-input" min="0" step="0.01" placeholder="3,00">
+        </div>
+      </div>
+      <div class="form-row">
+        <span class="campo-texto">Quantidade de anos para simular</span>
+        <div class="input-box">
+          <input type="number" id="years" min="1" max="10" required placeholder="5">
+        </div>
+      </div>
+      <button type="submit" class="btn" id="calcBtn">Calcular</button>
+    </form>
+    <div class="btn-group">
+      <button title="Apagar tudo e começar de novo" id="refreshBtn" class="btn-refresh">&#x21bb;</button>
+    </div>
+    <div id="results" class="results">
+      <div class="payback" id="paybackBox"></div>
+      <div class="cards-summary">
+        <div class="card spot">
+          <h2>Spot</h2>
+          <p>Total: <span id="spotTotal"></span></p>
+          <p>Médio anual: <span id="spotAvg"></span></p>
+        </div>
+        <div class="card plan">
+          <h2>Plano de Manutenção</h2>
+          <p>Total: <span id="planTotal"></span></p>
+          <p>Médio anual: <span id="planAvg"></span></p>
+        </div>
+        <div class="card recommendation" id="recCard">
+          <h2 id="recTitle"></h2>
+          <p id="recText"></p>
+        </div>
+      </div>
+      <div id="chartWrapper">
+        <canvas id="evolChart"></canvas>
+      </div>
+      <div class="pdf-share-group">
+        <button id="pdfBtn" class="btn-pdf" disabled>⬇️ Baixar PDF A4</button>
+        <button id="whatsappPdfBtn" class="btn-whatsapp" disabled><span>🟢</span> Enviar resumo por WhatsApp</button>
+        <button id="emailPdfBtn" class="btn-email" disabled><span>✉️</span> Enviar resumo por Email</button>
+      </div>
+    </div>
+    <div id="resetMsg" class="reset-msg">Campos e resultados apagados! Pronto para nova simulação.</div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+      function formatInputMoney(input){
+        input.addEventListener('input', function(){
+          let v = this.value.replace(/\D/g,'');
+          if(v.length<3) v = v.padStart(3,'0');
+          v = v.replace(/(\d)(\d{2})$/, '$1,$2');
+          v = v.replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
+          this.value = v;
+        });
+        input.addEventListener('blur', function(){
+          if(!this.value.includes(',')) this.value += ',00';
+          if(this.value==='') this.value='0,00';
+        });
+        input.addEventListener('focus', function(){
+          let n = this.value.replace(/\./g,'').replace(',','.');
+          this.value = n.includes('.') ? n : n + '.00';
+        });
+      }
+      document.querySelectorAll('input[type="tel"]').forEach(formatInputMoney);
+
+      document.querySelectorAll('input[type="number"]').forEach(function(input){
+        input.addEventListener('blur', function(){
+          if(this.value !== '' && !isNaN(this.value)) {
+            this.value = parseFloat(this.value).toFixed(2);
+          }
+        });
+      });
+
+      function formatMoney(v) {
+        return v.toLocaleString('pt-BR', {style:'currency',currency:'BRL'});
+      }
+      function parseMoney(val) {
+        if (!val) return 0;
+        val = val.replace(/\./g,'').replace(',','.');
+        return parseFloat(val) || 0;
+      }
+      function calcComposto(valorInicial, percentual, anos) {
+        let valores = [];
+        for (let i = 0; i < anos; i++) {
+          if (i === 0) valores.push(valorInicial);
+          else valores.push(valores[i-1] * (1 + percentual));
+        }
+        return valores;
+      }
+
+      let reportData = null;
+      let chartInstance = null;
+      let pdfBlobUrl = null;
+
+      document.getElementById('calcForm').addEventListener('submit', function(e){
+        e.preventDefault();
+        const spotInitial = parseMoney(document.getElementById('spotInitial').value);
+        const spotIncrease = (parseFloat(document.getElementById('spotIncrease').value.replace(',','.'))||0)/100;
+        const spotRiskCost = parseMoney(document.getElementById('spotRiskCost').value);
+        const planInitial = parseMoney(document.getElementById('planInitial').value);
+        const planIncrease = (parseFloat(document.getElementById('planIncrease').value.replace(',','.'))||0)/100;
+        const years = parseInt(document.getElementById('years').value);
+        if (spotInitial<=0 || planInitial<=0 || years<=0) {
+          alert("Preencha os campos obrigatórios: valores iniciais e anos.");
+          return;
+        }
+        let labels = [];
+        for(let i=1;i<=years;i++) labels.push('Ano ' + i);
+
+        let spotCosts = calcComposto(spotInitial, spotIncrease, years);
+        if (spotRiskCost > 0) spotCosts[0] += spotRiskCost;
+        let planCosts = calcComposto(planInitial, planIncrease, years);
+
+        let spotTotal = spotCosts.reduce((a,b) => a+b, 0);
+        let planTotal = planCosts.reduce((a,b) => a+b, 0);
+
+        let rec, recTxt;
+        if (planTotal < spotTotal) {
+          rec='Plano de Manutenção é mais econômico!';
+          recTxt=`Economize ${formatMoney(Math.abs(planTotal-spotTotal))} em ${years} anos.`;
+        } else {
+          rec='Spot é mais econômico!';
+          recTxt=`Economize ${formatMoney(Math.abs(planTotal-spotTotal))} em ${years} anos.`;
+        }
+        document.getElementById('results').classList.add('active');
+        document.getElementById('spotTotal').textContent = formatMoney(spotTotal);
+        document.getElementById('spotAvg').textContent = formatMoney(spotTotal/years);
+        document.getElementById('planTotal').textContent = formatMoney(planTotal);
+        document.getElementById('planAvg').textContent = formatMoney(planTotal/years);
+        document.getElementById('recTitle').textContent = rec;
+        document.getElementById('recText').textContent = recTxt;
+        let paybackBox = document.getElementById('paybackBox');
+        let payback = Math.abs(planTotal-spotTotal);
+        let paybackText = "";
+        if (payback > 0) {
+          paybackText = (planTotal < spotTotal)
+            ? `Payback: O Plano de Manutenção economiza <b>${formatMoney(payback)}</b> em ${years} anos.`
+            : `Payback: O Spot economiza <b>${formatMoney(payback)}</b> em ${years} anos.`;
+          paybackBox.innerHTML = paybackText;
+          paybackBox.classList.add('active');
+        } else {
+          paybackBox.innerHTML = "";
+          paybackBox.classList.remove('active');
+        }
+        reportData = {
+          spotTotal, spotAvg: spotTotal/years,
+          planTotal, planAvg: planTotal/years,
+          rec, recTxt, years, labels, spotCosts, planCosts, payback,
+          params: {
+            spotInitial, spotIncrease, spotRiskCost, planInitial, planIncrease, years
+          }
+        };
+        document.getElementById('resetMsg').style.display = "none";
+        document.getElementById('pdfBtn').disabled = false;
+        document.getElementById('whatsappPdfBtn').disabled = false;
+        document.getElementById('emailPdfBtn').disabled = false;
+        renderChart(labels, spotCosts, planCosts);
+      });
+
+      function renderChart(labels, spotCosts, planCosts) {
+        document.getElementById('chartWrapper').style.display = 'block';
+        const ctx = document.getElementById('evolChart').getContext('2d');
+        if(chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'Spot',
+                data: spotCosts.map(v=>parseFloat(v.toFixed(2))),
+                borderColor: '#ED1B2F',
+                backgroundColor: 'rgba(237,27,47,0.08)',
+                pointBackgroundColor: '#ED1B2F',
+                fill: false,
+                tension: 0.08,
+                borderWidth: 3
+              },
+              {
+                label: 'Plano de Manutenção',
+                data: planCosts.map(v=>parseFloat(v.toFixed(2))),
+                borderColor: '#222',
+                backgroundColor: 'rgba(44,44,44,0.08)',
+                pointBackgroundColor: '#222',
+                fill: false,
+                tension: 0.08,
+                borderWidth: 3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: { labels: { color: '#222', font:{size:13,fontWeight:'bold'} } },
+              title: { display: true, text: 'Evolução anual dos custos', color:'#ED1B2F', font:{size:16,weight:'bold'} }
+            },
+            scales: {
+              x: { ticks: { color:'#222', font:{size:12} }, grid:{color:'rgba(0,0,0,0.08)'} },
+              y: {
+                ticks: {
+                  color:'#222', font:{size:12},
+                  callback: function(v){ return formatMoney(v); }
+                },
+                grid:{color:'rgba(0,0,0,0.08)'}
+              }
+            }
+          }
+        });
+      }
+
+      document.getElementById('refreshBtn').addEventListener('click', function(){
+        document.getElementById('calcForm').reset();
+        document.getElementById('results').classList.remove('active');
+        document.getElementById('spotTotal').textContent = "";
+        document.getElementById('spotAvg').textContent = "";
+        document.getElementById('planTotal').textContent = "";
+        document.getElementById('planAvg').textContent = "";
+        document.getElementById('recTitle').textContent = "";
+        document.getElementById('recText').textContent = "";
+        document.getElementById('paybackBox').innerHTML = "";
+        document.getElementById('paybackBox').classList.remove('active');
+        document.getElementById('resetMsg').style.display = "block";
+        document.getElementById('chartWrapper').style.display = "none";
+        document.getElementById('pdfBtn').disabled = true;
+        document.getElementById('whatsappPdfBtn').disabled = true;
+        document.getElementById('emailPdfBtn').disabled = true;
+        pdfBlobUrl = null;
+        if(chartInstance) chartInstance.destroy();
+        setTimeout(()=>{
+          document.getElementById('resetMsg').style.display = "none";
+          document.getElementById('spotInitial').focus();
+        },1200);
+      });
+
+      async function gerarPdfBlob() {
+        if (!reportData) return null;
+        const chartCanvas = document.getElementById('evolChart');
+        const chartImg = chartCanvas.toDataURL('image/png',1.0);
+
+        const pdf = new window.jspdf.jsPDF({
+          orientation: 'portrait',
+          unit: 'pt',
+          format: 'a4'
+        });
+        const pageWidth = pdf.internal.pageSize.getWidth();
+
+        pdf.setFont('helvetica','bold');
+        pdf.setFontSize(22);
+        pdf.setTextColor(237,27,47);
+        pdf.text('Spot vs Plano de Manutenção', pageWidth/2, 55, {align:'center'});
+
+        pdf.setFont('helvetica','normal');
+        pdf.setFontSize(12);
+        pdf.setTextColor(44,44,44);
+        pdf.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, pageWidth-38, 78, {align:'right'});
+
+        pdf.setFontSize(14);
+        pdf.setTextColor(44,44,44);
+        let y = 100;
+        pdf.text('Parâmetros da Simulação:', 38, y);
+        y += 18;
+        pdf.setFontSize(12);
+        pdf.text(`Spot inicial: ${formatMoney(reportData.params.spotInitial)}`, 38, y);
+        y += 15;
+        pdf.text(`Aumento anual Spot: ${(reportData.params.spotIncrease*100).toFixed(2)}%`, 38, y);
+        y += 15;
+        pdf.text(`Custo de quebra: ${formatMoney(reportData.params.spotRiskCost)}`, 38, y);
+        y += 15;
+        pdf.text(`Plano inicial: ${formatMoney(reportData.params.planInitial)}`, 38, y);
+        y += 15;
+        pdf.text(`Aumento anual Plano: ${(reportData.params.planIncrease*100).toFixed(2)}%`, 38, y);
+        y += 15;
+        pdf.text(`Anos de comparação: ${reportData.params.years}`, 38, y);
+        y += 22;
+
+        pdf.setFontSize(14);
+        pdf.setTextColor(237,27,47);
+        pdf.text('Resumo:', 38, y);
+        y += 18;
+        pdf.setFontSize(12);
+        pdf.setTextColor(44,44,44);
+        pdf.text(`Spot: ${formatMoney(reportData.spotTotal)} | Médio anual: ${formatMoney(reportData.spotAvg)}`, 38, y);
+        y += 15;
+        pdf.text(`Plano de Manutenção: ${formatMoney(reportData.planTotal)} | Médio anual: ${formatMoney(reportData.planAvg)}`, 38, y);
+        y += 22;
+
+        if(reportData.payback > 0){
+          pdf.setFontSize(12);
+          pdf.setTextColor(44,44,44);
+          let paybackString = (reportData.planTotal < reportData.spotTotal)
+            ? `Payback: O Plano de Manutenção economiza ${formatMoney(reportData.payback)} em ${reportData.years} anos.`
+            : `Payback: O Spot economiza ${formatMoney(reportData.payback)} em ${reportData.years} anos.`;
+          pdf.text(paybackString, 38, y);
+          y += 22;
+        }
+
+        pdf.setFontSize(13);
+        pdf.setTextColor(237,27,47);
+        pdf.text('Evolução anual dos custos:', 38, y);
+        y += 12;
+        let chartW = Math.min(480, pageWidth-76);
+        let chartH = 220;
+        pdf.addImage(chartImg,'PNG',38,y,chartW,chartH);
+        y += chartH + 15;
+
+        pdf.setFontSize(12);
+        pdf.setTextColor(44,44,44);
+        pdf.text('Detalhamento anual:',38,y);
+        y+=16;
+        for(let i=0;i<reportData.labels.length;i++){
+          pdf.text(`${reportData.labels[i]}: Spot ${formatMoney(reportData.spotCosts[i])} | Plano ${formatMoney(reportData.planCosts[i])}`,38,y);
+          y+=14;
+        }
+
+        return pdf.output('blob');
+      }
+
+      document.getElementById('pdfBtn').addEventListener('click', async function(){
+        const blob = await gerarPdfBlob();
+        if(!blob) return;
+        const url = URL.createObjectURL(blob);
+        pdfBlobUrl = url;
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'relatorio-spot-vs-plano.pdf';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(()=>{ URL.revokeObjectURL(url); },5000);
+      });
+
+      document.getElementById('whatsappPdfBtn').addEventListener('click', async function(){
+        if (!reportData) return;
+        let resumo = `Resumo da simulação Spot vs Plano de Manutenção:\n\n${reportData.rec}\n${reportData.recTxt}\nSpot: ${formatMoney(reportData.spotTotal)} | Médio anual: ${formatMoney(reportData.spotAvg)}\nPlano de Manutenção: ${formatMoney(reportData.planTotal)} | Médio anual: ${formatMoney(reportData.planAvg)}\nPayback: ${(reportData.payback > 0) ? formatMoney(reportData.payback) : 'N/A'}\n\nDeseja o PDF do relatório?`;
+        let url = `https://wa.me/?text=${encodeURIComponent(resumo)}`;
+        window.open(url,'_blank');
+      });
+
+      document.getElementById('emailPdfBtn').addEventListener('click', async function(){
+        if (!reportData) return;
+        let subject = encodeURIComponent("Resumo Spot vs Plano de Manutenção");
+        let body = encodeURIComponent(
+          `Resumo da simulação Spot vs Plano de Manutenção:\n\n${reportData.rec}\n${reportData.recTxt}\nSpot: ${formatMoney(reportData.spotTotal)} | Médio anual: ${formatMoney(reportData.spotAvg)}\nPlano de Manutenção: ${formatMoney(reportData.planTotal)} | Médio anual: ${formatMoney(reportData.planAvg)}\nPayback: ${(reportData.payback > 0) ? formatMoney(reportData.payback) : 'N/A'}\n\nDeseja o PDF do relatório?`
+        );
+        window.open(`mailto:?subject=${subject}&body=${body}`);
+      });
+
+      window.onload = function() {
+        document.getElementById('spotInitial').focus();
+      };
+    </script>
+  </div>
+</body>
+</html>
